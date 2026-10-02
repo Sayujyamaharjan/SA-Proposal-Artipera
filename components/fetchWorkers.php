@@ -125,12 +125,19 @@ function fetchSavedWorkers($conn, $user_id, $limit)
 
 function fetchCustomer($conn)
 {
-
-    $sql = "SELECT * FROM users WHERE role = 'customer'";
+    $sql = "SELECT 
+                users.*,
+                COUNT(booking.Booking_id) AS booking_count
+            FROM users
+            LEFT JOIN booking 
+                ON users.user_id = booking.user_id
+            WHERE users.role = 'customer'
+            GROUP BY users.user_id";
 
     $result = mysqli_query($conn, $sql);
 
     $customers = [];
+
     if ($result) {
         while ($row = mysqli_fetch_assoc($result)) {
             $customers[] = $row;
@@ -139,7 +146,6 @@ function fetchCustomer($conn)
 
     return $customers;
 }
-
 function fetchWorkerBookings($conn, $workerId)
 {
     $sql = "SELECT b.*, customer.name AS customer_name

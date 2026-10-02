@@ -25,7 +25,6 @@ export const HandleOtp = () => {
         Swal.fire({
             title: "OTP Sent",
             text: "A new OTP has been sent to your email.",
-            icon: "success",
             toast: true,
             position: "top-end",
             showConfirmButton: false,

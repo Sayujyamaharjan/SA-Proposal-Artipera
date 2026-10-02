@@ -24,7 +24,10 @@ documentForm.addEventListener("submit", (e) => {
 
     console.log(data);
     if (error) {
-        // Toast("Don't leave any fields empty.", "Error");
+        Swal.fire({
+            title: "Error",
+            text: "Don't leave any fields empty.",
+        });
         return;
     }
 
@@ -36,11 +39,17 @@ documentForm.addEventListener("submit", (e) => {
             try {
                 const response = JSON.parse(xhr.responseText);
                 console.log("Parsed response:", response);
-
-                if (response.success) {
-                    Toast("Documents submitted successfully.", "Success");
+                if (response.status === 201) {
+                    Swal.fire({
+                        title: "Success",
+                        text: "Documents submitted successfully.",
+                        confirmButtonText: "OK",
+                    });
                 } else {
-                    Toast(response.message || "Something went wrong.", "Error");
+                    Swal.fire({
+                        title: "Error",
+                        text: response.message || "Something went wrong.",
+                    });
                 }
             } catch (err) {
                 console.error("JSON Parse Error:", err);
@@ -58,13 +67,11 @@ documentForm.addEventListener("submit", (e) => {
 
     xhr.onerror = function () {
         console.error("Network Error");
-        Toast("Unable to connect to the server.", "Error");
+        Swal.fire({
+            title: "Connection Error",
+            text: "Unable to connect to the server.",
+        });
     };
 
     xhr.send(documentFormData);
 });
-
-function Toast(a, b) {
-    console.log(a);
-    console.log(b);
-}
