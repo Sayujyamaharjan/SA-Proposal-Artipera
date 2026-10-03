@@ -1,7 +1,7 @@
 <?php
 header("Content-Type: application/json");
-include '../php/connect.php';
-include "../php/authFunction.php";
+require_once __DIR__ . '/../php/connect.php';
+require_once __DIR__ . '/../php/authFunction.php';
 
 $action = $_POST['action'] ?? '';
 if ($_SERVER['REQUEST_METHOD'] === "POST") {
@@ -14,8 +14,15 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         default:
             echo json_encode([
                 "status" => 400,
-                "message" => "Invalid action."
+                "message" => "Invalid action.",
+                "error" => true
             ]);
             break;
     }
+} else {
+    echo json_encode([
+        "status" => 405,
+        "message" => "Method not allowed.",
+        "error" => true
+    ]);
 }

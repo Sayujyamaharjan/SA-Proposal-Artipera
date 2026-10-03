@@ -92,7 +92,7 @@ export const HandleOtp = () => {
                         allowOutsideClick: false,
                     });
                     setTimeout(() => {
-                        window.location.href = "login.php";
+                        window.location.href = "login.php?signup=success";
                     }, 2000);
                 } else {
                     Swal.fire({

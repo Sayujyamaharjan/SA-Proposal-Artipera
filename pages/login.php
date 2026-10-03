@@ -157,7 +157,20 @@ if (isset($_POST['login'])) {
             });
             window.history.replaceState({}, document.title, "login.php");
         </script>
-
+    <?php } ?>
+    <?php if (isset($_GET['signup']) && $_GET['signup'] == 'success') { ?>
+        <script>
+            Swal.fire({
+                text: 'Account created successfully! Please log in.',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                width: 'auto',
+                timerProgressBar: false
+            });
+            window.history.replaceState({}, document.title, "login.php");
+        </script>
     <?php } ?>
     <script>
         function togglePassword(inputId, iconId) {

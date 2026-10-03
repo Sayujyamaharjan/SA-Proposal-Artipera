@@ -5,6 +5,26 @@ include '../components/fetchWorkers.php';
 
 $user = fetchWorkers($conn);
 
+if (isset($_POST['approve_worker'])) {
+    $worker_id = (int)$_POST['worker_id'];
+    $stmt = mysqli_prepare($conn, "UPDATE worker SET validation_status='approved' WHERE Worker_id=?");
+    mysqli_stmt_bind_param($stmt, "i", $worker_id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+    header("Location: adminWorker.php");
+    exit;
+}
+
+if (isset($_POST['reject_worker'])) {
+    $worker_id = (int)$_POST['worker_id'];
+    $stmt = mysqli_prepare($conn, "UPDATE worker SET validation_status='rejected' WHERE Worker_id=?");
+    mysqli_stmt_bind_param($stmt, "i", $worker_id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+    header("Location: adminWorker.php");
+    exit;
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -126,13 +146,19 @@ $user = fetchWorkers($conn);
                                         <?php } ?>
                                     </div>
                                 <?php } ?>
-                                <div class="document_buttons">
-                                    <button type="button" class="document_accept">
-                                        Accept
-                                    </button>
-                                    <button type="button" class="document_reject">
-                                        Reject
-                                    </button>
+                               <div class="document_buttons">
+                                    <form method="POST" style="display:inline;">
+                                        <input type="hidden" name="worker_id" value="<?php echo $worker['Worker_id']; ?>">
+                                        <button type="submit" name="approve_worker" class="document_accept">
+                                            Accept
+                                        </button>
+                                    </form>
+                                    <form method="POST" style="display:inline;">
+                                        <input type="hidden" name="worker_id" value="<?php echo $worker['Worker_id']; ?>">
+                                        <button type="submit" name="reject_worker" class="document_reject">
+                                            Reject
+                                        </button>
+                                    </form>
                                 </div>
                                 <button type="button" class="document_close"
                                     onclick="document.getElementById('documentDialog<?php echo $worker['user_id']; ?>').close();">

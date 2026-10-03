@@ -22,7 +22,7 @@ function fetchWorkers($conn, $limit = null)
 
     while ($row = mysqli_fetch_assoc($result)) {
 
-        $workerId = $row['Worker_id'];
+        $workerId = (int) $row['Worker_id'];
 
         $serviceSql = "
             SELECT service_name
@@ -77,6 +77,7 @@ function fetchBookings($conn)
 
 function fetchSavedWorkers($conn, $user_id, $limit)
 {
+    $user_id = (int) $user_id;
     $limit = (int) $limit;
     $sql = "SELECT u.*, w.*, c.*
             FROM saved_workers s
@@ -92,7 +93,7 @@ function fetchSavedWorkers($conn, $user_id, $limit)
 
     while ($row = mysqli_fetch_assoc($result)) {
 
-        $worker_id = $row['Worker_id'];
+        $worker_id = (int) $row['Worker_id'];
 
         $service_sql = "SELECT service_name
                         FROM worker_service
@@ -148,6 +149,7 @@ function fetchCustomer($conn)
 }
 function fetchWorkerBookings($conn, $workerId)
 {
+    $workerId = (int) $workerId;
     $sql = "SELECT b.*, customer.name AS customer_name
             FROM booking b
             JOIN users customer

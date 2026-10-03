@@ -11,20 +11,23 @@ if (isset($_POST['resend_otp'])) {
     $_SESSION['otp'] = $otp;
     $_SESSION['otp_expires'] = $otp_expires;
 
-    $emailHandler = new EmailHandler();
+    $pending = $_SESSION['pending_signup'] ?? null;
+    $email = $pending['email'] ?? ($_GET['email'] ?? '');
+    $name = $pending['full_name'] ?? 'User';
+    $requestId = $_GET['request_id'] ?? '';
 
-    $emailHandler->sendOTP(
-        $_SESSION['pending_signup']['email'],
-        $_SESSION['pending_signup']['full_name'],
-        $otp,
-        $otp_expires,
-        $_GET['request_id']
-    );
+    if ($email) {
+        $emailHandler = new EmailHandler();
+        $emailHandler->sendOTP(
+            $email,
+            $name,
+            $otp,
+            $otp_expires,
+            $requestId
+        );
+    }
 
-    $request_id = $_GET['request_id'];
-    $email = $_SESSION['pending_signup']['email'];
-
-    header("Location: otpPage.php?expires_on=$otp_expires&request_id=$request_id&email=$email&resent=1");
+    header("Location: otpPage.php?expires_on=" . urlencode($otp_expires) . "&request_id=" . urlencode($requestId) . "&email=" . urlencode($email) . "&resent=1");
     exit;
 }
 ?>
@@ -265,12 +268,18 @@ if (isset($_POST['resend_otp'])) {
         </p>
         <div class="otp-title"> ENTER CODE </div>
         <div class="passcode-container" id="passcode-container">
-            <input type="number" class="passcode-digit" maxlength="1">
-            <input type="number" class="passcode-digit" maxlength="1">
-            <input type="number" class="passcode-digit" maxlength="1">
-            <input type="number" class="passcode-digit" maxlength="1">
-            <input type="number" class="passcode-digit" maxlength="1">
-            <input type="number" class="passcode-digit" maxlength="1">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="passcode-digit"
+                autocomplete="off">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="passcode-digit"
+                autocomplete="off">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="passcode-digit"
+                autocomplete="off">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="passcode-digit"
+                autocomplete="off">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="passcode-digit"
+                autocomplete="off">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="passcode-digit"
+                autocomplete="off">
         </div>
         <div class="otp-info">
             <div>Expires in

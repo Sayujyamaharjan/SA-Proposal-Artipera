@@ -560,8 +560,7 @@ body {
   position: absolute;
   bottom: 12px;
 }
-
-.legend {
+s .legend {
   display: flex;
   gap: 25px;
   margin-top: 35px;

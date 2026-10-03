@@ -24,18 +24,12 @@ AND b.Booking_date >= CURDATE();";
     }
 }
 
-
 $services = [];
-
 if (isset($_POST['add_skill'])) {
-
     $service_name = trim($_POST['service_name']);
-
     if (!empty($service_name)) {
-
         $sql = "INSERT INTO worker_service (worker_id, service_name)
                     VALUES ('$id', '$service_name')";
-
         mysqli_query($conn, $sql);
         header("Location: " . $_SERVER['PHP_SELF']);
         exit();
@@ -81,11 +75,8 @@ if ($res) {
     }
 }
 
-
 if (isset($_POST['update_rate'])) {
-
     $base_rate = (float) $_POST['base_rate'];
-
     $sql = "UPDATE worker
             SET base_rate = '$base_rate'
             WHERE Worker_id = '$id'";
@@ -133,9 +124,6 @@ foreach ($myBookings as $booking) {
         );
     }
 }
-
-
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -170,17 +158,13 @@ foreach ($myBookings as $booking) {
                         echo "<div></div>";
                     }
                     for ($day = 1; $day <= $daysInMonth; $day++) {
-
                         $class = "calendar_date";
-
                         if ($day == $today) {
                             $class .= " current_date";
                         }
-
                         if (in_array($day, $bookedDates)) {
                             $class .= " booked_date";
                         }
-
                         echo " <div class='$class' onclick='showDetails($day)'> $day </div>";
                     }
                     ?>

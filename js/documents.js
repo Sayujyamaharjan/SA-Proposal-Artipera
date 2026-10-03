@@ -39,7 +39,7 @@ documentForm.addEventListener("submit", (e) => {
             try {
                 const response = JSON.parse(xhr.responseText);
                 console.log("Parsed response:", response);
-                if (response.status === 201) {
+                if (response.success) {
                     Swal.fire({
                         title: "Success",
                         text: "Documents submitted successfully.",
@@ -55,13 +55,21 @@ documentForm.addEventListener("submit", (e) => {
                 console.error("JSON Parse Error:", err);
                 console.error("Raw response:", xhr.responseText);
 
-                Toast("Invalid server response.", "Error");
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: "Invalid server response.",
+                });
             }
         } else {
             console.error("HTTP Error:", xhr.status);
             console.error("Server response:", xhr.responseText);
 
-            Toast(`Server error: ${xhr.status}`, "Error");
+            Swal.fire({
+                icon: "error",
+                title: "Server Error",
+                text: `Server error: ${xhr.status}`,
+            });
         }
     };
 

@@ -1,5 +1,5 @@
 <?php
-include 'emailHandler.php';
+require_once __DIR__ . '/emailHandler.php';
 
 function getUser($field, $value, $conn)
 {
