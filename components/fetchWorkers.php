@@ -1,18 +1,23 @@
 <?php
 include '../php/connect.php';
-function fetchWorkers($conn, $limit = null)
+function fetchWorkers($conn, $limit = null, $includeIncomplete = false)
 {
 
-    $sql = "SELECT u.*, w.*, c.*
+    $sql = "SELECT u.*, w.*, c.category_name
             FROM users u
             JOIN worker w ON w.user_id = u.user_id
-            JOIN category c ON c.category_id = w.category_id
-            WHERE u.role = 'worker'
+            LEFT JOIN category c ON c.category_id = w.category_id
+            WHERE u.role = 'worker'";
+
+    if (!$includeIncomplete) {
+        $sql .= "
             AND EXISTS (
                 SELECT 1
                 FROM worker_service ws
-                WHERE ws.worker_id = w.worker_id
+                WHERE ws.worker_id = w.Worker_id
             )";
+    }
+
     if ($limit !== null) {
         $limit = (int) $limit;
         $sql .= " LIMIT $limit";
@@ -22,6 +27,7 @@ function fetchWorkers($conn, $limit = null)
 
     while ($row = mysqli_fetch_assoc($result)) {
 
+        $row['category_name'] = trim($row['category_name'] ?? '') ?: 'Not selected';
         $workerId = (int) $row['Worker_id'];
 
         $serviceSql = "
@@ -41,7 +47,7 @@ function fetchWorkers($conn, $limit = null)
             ];
         }
         $ratingSql = "
-        SELECT ROUND(AVG(rating),1) AS rating
+        SELECT ROUND(AVG(rating),1) AS rating, COUNT(*) AS review_count
         FROM review
         WHERE Worker_id = $workerId
     ";
@@ -49,7 +55,9 @@ function fetchWorkers($conn, $limit = null)
         $ratingResult = mysqli_query($conn, $ratingSql);
         $rating = mysqli_fetch_assoc($ratingResult);
 
-        $row['rating'] = $rating['rating'] ?? "3.0";
+        $row['rating'] = ((int) ($rating['review_count'] ?? 0) > 0 && $rating['rating'] !== null)
+            ? number_format((float) $rating['rating'], 1)
+            : "0.0";
         $workers[] = $row;
     }
 
@@ -109,7 +117,7 @@ function fetchSavedWorkers($conn, $user_id, $limit)
             ];
         }
         $ratingSql = "
-    SELECT ROUND(AVG(rating),1) AS rating
+    SELECT ROUND(AVG(rating),1) AS rating, COUNT(*) AS review_count
     FROM review
     WHERE Worker_id = $worker_id
 ";
@@ -117,7 +125,9 @@ function fetchSavedWorkers($conn, $user_id, $limit)
         $ratingResult = mysqli_query($conn, $ratingSql);
         $rating = mysqli_fetch_assoc($ratingResult);
 
-        $row['rating'] = $rating['rating'] ?? "3.0";
+        $row['rating'] = ((int) ($rating['review_count'] ?? 0) > 0 && $rating['rating'] !== null)
+            ? number_format((float) $rating['rating'], 1)
+            : "0.0";
         $workers[] = $row;
     }
 
@@ -126,19 +136,12 @@ function fetchSavedWorkers($conn, $user_id, $limit)
 
 function fetchCustomer($conn)
 {
-    $sql = "SELECT 
-                users.*,
-                COUNT(booking.Booking_id) AS booking_count
-            FROM users
-            LEFT JOIN booking 
-                ON users.user_id = booking.user_id
-            WHERE users.role = 'customer'
-            GROUP BY users.user_id";
+
+    $sql = "SELECT * FROM users WHERE role = 'customer'";
 
     $result = mysqli_query($conn, $sql);
 
     $customers = [];
-
     if ($result) {
         while ($row = mysqli_fetch_assoc($result)) {
             $customers[] = $row;
@@ -147,14 +150,19 @@ function fetchCustomer($conn)
 
     return $customers;
 }
+
 function fetchWorkerBookings($conn, $workerId)
 {
     $workerId = (int) $workerId;
-    $sql = "SELECT b.*, customer.name AS customer_name
+    $sql = "SELECT b.*, customer.name AS customer_name, customer.phone AS customer_phone, customer.profile_image AS customer_profile,
+                   r.Review_id, r.Rating AS review_rating, r.Comment AS review_comment
             FROM booking b
             JOIN users customer
             ON b.user_id = customer.user_id
-            WHERE b.Worker_id = '$workerId'";
+            LEFT JOIN review r
+            ON b.Booking_id = r.Booking_id
+            WHERE b.Worker_id = '$workerId'
+            ORDER BY b.Booking_id DESC";
 
     $result = mysqli_query($conn, $sql);
 
