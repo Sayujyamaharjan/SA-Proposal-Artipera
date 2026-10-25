@@ -541,7 +541,7 @@ body {
 }
 
 .today {
-  background: #071b3b;
+  background: #2f5c40;
   color: white;
 }
 
@@ -560,7 +560,8 @@ body {
   position: absolute;
   bottom: 12px;
 }
-s .legend {
+
+.legend {
   display: flex;
   gap: 25px;
   margin-top: 35px;
@@ -694,7 +695,7 @@ s .legend {
 }
 
 .current_date {
-  background: #071b3b;
+  background: #2f5c40;
   color: white;
 }
 
@@ -747,6 +748,7 @@ s .legend {
   margin-left: 260px;
   padding: 30px;
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
 }
 
@@ -791,6 +793,14 @@ s .legend {
   height: 80px;
   border-radius: 50%;
   background: #19304f;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .change_photo {
@@ -905,6 +915,60 @@ textarea {
   text-align: center;
   color: #64748b;
 }
+.submitted_doc_card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.submitted_doc_info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.submitted_doc_thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+}
+.submitted_doc_meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.submitted_doc_title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+.submitted_doc_badge {
+  font-size: 12px;
+  font-weight: 500;
+  color: #16a34a;
+}
+.submitted_doc_btn {
+  padding: 7px 14px;
+  border: 1px solid #0f172a;
+  border-radius: 10px;
+  background: white;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.2s ease;
+  white-space: nowrap;
+}
+.submitted_doc_btn:hover {
+  background: #0f172a;
+  color: white;
+}
 
 .update_btn {
   border: 1px solid #0f172a;
@@ -938,7 +1002,9 @@ textarea {
   color: #92400e;
 }
 
-.rejected {
+.rejected,
+.cancelled,
+.not_shown_up {
   background-color: #fee2e2;
   color: #991b1b;
 }
@@ -951,6 +1017,8 @@ textarea {
 .approved,
 .pending,
 .rejected,
+.cancelled,
+.not_shown_up,
 .completed {
   display: inline-block;
   min-width: 80px;

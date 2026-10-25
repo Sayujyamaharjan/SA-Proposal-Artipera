@@ -1,6 +1,7 @@
 <?php
 include '../components/Navbar.php';
 include '../php/authGuard.php';
+syncBookingStatuses($conn);
 $bookings = [];
 
 $sql = "SELECT 
@@ -10,7 +11,11 @@ $sql = "SELECT
             b.pricing,
             b.status,
             customer.name AS customer_name,
-            worker_user.name AS worker_name
+            customer.profile_image AS customer_profile,
+            worker_user.name AS worker_name,
+            worker_user.profile_image AS worker_profile,
+            r.Rating AS review_rating,
+            r.Comment AS review_comment
         FROM booking b
         INNER JOIN users customer 
             ON b.user_id = customer.user_id
@@ -18,6 +23,8 @@ $sql = "SELECT
             ON b.Worker_id = w.Worker_id
         INNER JOIN users worker_user 
             ON w.user_id = worker_user.user_id
+        LEFT JOIN review r
+            ON b.Booking_id = r.Booking_id
         ORDER BY b.Booking_id DESC";
 
 $result = mysqli_query($conn, $sql);
@@ -71,41 +78,20 @@ if ($result) {
                             <td>
                                 <div class="user_info">
                                     <div class="user_avatar">
-                                        <?php
-                                        $customerName = trim($booking['customer_name']);
-                                        $customerParts = explode(' ', $customerName);
-                                        echo strtoupper(
-                                            substr($customerParts[0], 0, 1) .
-                                            (
-                                                count($customerParts) > 1
-                                                ? substr($customerParts[count($customerParts) - 1], 0, 1)
-                                                : ''
-                                            )
-                                        );
-                                        ?>
+                                        <?php echo renderProfileAvatar($booking['customer_name'], $booking['customer_profile'] ?? '', ''); ?>
                                     </div>
                                     <span class="user_name">
-                                        <?php echo htmlspecialchars($customerName); ?>
+                                        <?php echo htmlspecialchars(trim($booking['customer_name'])); ?>
                                     </span>
                                 </div>
                             </td>
                             <td>
                                 <div class="user_info">
                                     <div class="user_avatar">
-                                        <?php
-                                        $workerName = trim($booking['worker_name']);
-                                        $workerParts = explode(' ', $workerName);
-                                        echo strtoupper(
-                                            substr($workerParts[0], 0, 1) .
-                                            (count($workerParts) > 1
-                                                ? substr($workerParts[count($workerParts) - 1], 0, 1)
-                                                : ''
-                                            )
-                                        );
-                                        ?>
+                                        <?php echo renderProfileAvatar($booking['worker_name'], $booking['worker_profile'] ?? '', ''); ?>
                                     </div>
                                     <span class="user_name">
-                                        <?php echo htmlspecialchars($workerName); ?>
+                                        <?php echo htmlspecialchars(trim($booking['worker_name'])); ?>
                                     </span>
                                 </div>
                             </td>
@@ -124,21 +110,23 @@ if ($result) {
                                 NPR <?php echo number_format($booking['pricing']); ?>
                             </td>
                             <td>
-                                <span class="status_badge <?php echo strtolower($booking['status']); ?>">
+                                <span
+                                    class="status_badge <?php echo str_replace(' ', '_', strtolower($booking['status'])); ?>">
                                     <?php echo ucfirst($booking['status']); ?>
                                 </span>
                             </td>
                             <td>
-                                <button type="button" class="view_btn" onclick="openBooking(
-                                        '<?php echo $booking['Booking_id']; ?>',
-                                        '<?php echo htmlspecialchars($booking['Booking_detail'] ?? '', ENT_QUOTES); ?>',
-                                        '<?php echo htmlspecialchars($booking['customer_name'] ?? '', ENT_QUOTES); ?>',
-                                        '<?php echo htmlspecialchars($booking['worker_name'] ?? '', ENT_QUOTES); ?>',
-                                        '<?php echo htmlspecialchars($booking['Booking_date'] ?? '', ENT_QUOTES); ?>',
-                                        '<?php echo htmlspecialchars($booking['address'] ?? '', ENT_QUOTES); ?>',
-                                        '<?php echo number_format($booking['pricing'] ?? 0); ?>',
-                                        '<?php echo htmlspecialchars($booking['status'] ?? '', ENT_QUOTES); ?>'
-                                    )">
+                                <button type="button" class="view_btn" data-id="<?php echo (int) $booking['Booking_id']; ?>"
+                                    data-service="<?php echo htmlspecialchars($booking['Booking_detail'] ?? '', ENT_QUOTES); ?>"
+                                    data-customer="<?php echo htmlspecialchars($booking['customer_name'] ?? '', ENT_QUOTES); ?>"
+                                    data-worker="<?php echo htmlspecialchars($booking['worker_name'] ?? '', ENT_QUOTES); ?>"
+                                    data-date="<?php echo htmlspecialchars($booking['Booking_date'] ?? '', ENT_QUOTES); ?>"
+                                    data-address="<?php echo htmlspecialchars($booking['address'] ?? '', ENT_QUOTES); ?>"
+                                    data-amount="<?php echo number_format($booking['pricing'] ?? 0); ?>"
+                                    data-status="<?php echo htmlspecialchars($booking['status'] ?? '', ENT_QUOTES); ?>"
+                                    data-review-rating="<?php echo htmlspecialchars((string) ($booking['review_rating'] ?? ''), ENT_QUOTES); ?>"
+                                    data-review-comment="<?php echo htmlspecialchars($booking['review_comment'] ?? '', ENT_QUOTES); ?>"
+                                    onclick="openBooking(this)">
                                     View
                                 </button>
                             </td>
@@ -188,6 +176,14 @@ if ($result) {
                     <span>Status</span>
                     <span id="detail_status" class="status_badge"></span>
                 </div>
+                <div class="detail_item">
+                    <span>Review Rating</span>
+                    <strong id="detail_review_rating"></strong>
+                </div>
+                <div class="detail_item">
+                    <span>Customer Review</span>
+                    <strong id="detail_review_comment"></strong>
+                </div>
             </div>
         </div>
     </dialog>
@@ -205,7 +201,20 @@ if ($result) {
         }); 
     </script>
     <script>
-        function openBooking(id, service, customer, worker, date, address, amount, status) {
+        function openBooking(btn) {
+            const {
+                id,
+                service,
+                customer,
+                worker,
+                date,
+                address,
+                amount,
+                status,
+                reviewRating,
+                reviewComment
+            } = btn.dataset;
+
             document.getElementById('detail_id').textContent = id;
             document.getElementById('detail_service').textContent = service;
             document.getElementById('detail_customer').textContent = customer;
@@ -227,6 +236,10 @@ if ($result) {
             statusElement.textContent =
                 status.charAt(0).toUpperCase() + status.slice(1);
             statusElement.className = 'status_badge ' + status;
+            document.getElementById('detail_review_rating').textContent =
+                reviewRating ? reviewRating + ' / 5' : 'No rating yet';
+            document.getElementById('detail_review_comment').textContent =
+                reviewComment ? reviewComment : 'No review yet';
             document.getElementById('bookingDialog').showModal();
         }
         function closeBooking() {

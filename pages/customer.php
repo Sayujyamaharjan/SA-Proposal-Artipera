@@ -4,8 +4,9 @@ include '../components/Navbar.php';
 include '../components/fetchWorkers.php';
 $conn = mysqli_connect("localhost", "root", "", "Artipera");
 $saved_users = fetchSavedWorkers($conn, $_SESSION['user_id'], 5);
-$users = fetchWorkers($conn, 6);
+$users = fetchWorkers($conn, 5);
 $user_id = $_SESSION['user_id'];
+syncBookingStatuses($conn);
 
 $sql = "SELECT 
             b.Booking_id,
@@ -19,8 +20,10 @@ $sql = "SELECT
             u.name AS worker_name,
             u.profile_image AS worker_profile
         FROM booking b
-        INNER JOIN users u ON b.Worker_id = u.user_id
-        WHERE b.user_id = ?";
+        INNER JOIN worker w ON b.Worker_id = w.Worker_id
+        INNER JOIN users u ON w.user_id = u.user_id
+        WHERE b.user_id = ?
+        ORDER BY b.Booking_id DESC";
 
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $user_id);
@@ -133,15 +136,7 @@ $stats = mysqli_fetch_assoc($result);
                     <div class="workerin_customer">
                         <div class="workerprof">
                             <div class="worker_profile_logo">
-                                <div class="worker_profile_logo">
-                                    <?php
-                                    $name = explode(' ', $user['name']);
-                                    $initials = strtoupper($name[0][0] . $name[count($name) - 1][0]);
-                                    ?>
-                                    <div class="avatar navy">
-                                        <?php echo $initials; ?>
-                                    </div>
-                                </div>
+                                <?php echo renderProfileAvatar($user['name'], $user['profile_image'] ?? ''); ?>
                             </div>
                             <div class="worker_profile_text">
                                 <a href="customerView.php?user_id=<?php echo $user['user_id'] ?>"
@@ -169,7 +164,7 @@ $stats = mysqli_fetch_assoc($result);
                             </span>
                             <span class="rating">
                                 <img src="../assets/logo/star.png" alt="" class="rate">
-                                <?php echo $user['rating'] ?? '5.0'; ?>
+                                <?php echo $user['rating'] ?? '0.0'; ?>
                             </span>
                         </div>
                     </div>
@@ -192,19 +187,13 @@ $stats = mysqli_fetch_assoc($result);
                             <div class="workerin_customer upcoming">
                                 <div class="workerprof">
                                     <div class="worker_profile_logo">
-                                        <?php
-                                        $name = explode(' ', $book['worker_name']);
-                                        $initials = strtoupper($name[0][0] . $name[count($name) - 1][0]);
-                                        ?>
-                                        <div class="avatar navy">
-                                            <?php echo $initials; ?>
-                                        </div>
+                                        <?php echo renderProfileAvatar($book['worker_name'], $book['worker_profile'] ?? ''); ?>
                                     </div>
                                     <div class="worker_profile_text">
+                                        <p class="job"><?php echo htmlspecialchars($book['worker_name']); ?></p>
                                         <p class="worker_profile_name">
-                                            <?php echo $book['Booking_detail'] ?>
+                                            <?php echo htmlspecialchars($book['Booking_detail']); ?>
                                         </p>
-                                        <p class="job"><?php echo $book['worker_name'] ?></p>
                                     </div>
                                 </div>
                                 <div class="my_status">
@@ -233,13 +222,7 @@ $stats = mysqli_fetch_assoc($result);
                             <div class="workern_customer upcoming">
                                 <div class="workerprof">
                                     <div class="worker_profile_logo">
-                                        <?php
-                                        $name = explode(' ', $user['name']);
-                                        $initials = strtoupper($name[0][0] . $name[count($name) - 1][0]);
-                                        ?>
-                                        <div class="avatar navy">
-                                            <?php echo $initials; ?>
-                                        </div>
+                                        <?php echo renderProfileAvatar($user['name'], $user['profile_image'] ?? ''); ?>
                                     </div>
                                     <div class="worker_profile_text">
                                         <a href="customerView.php?user_id=<?php echo $user['user_id'] ?>"

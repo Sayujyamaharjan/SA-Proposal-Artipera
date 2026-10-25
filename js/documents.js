@@ -1,85 +1,68 @@
-const BASEURL = "https://proposal.test/";
 const documentForm = document.getElementById("document-verification-form");
 
-documentForm.addEventListener("submit", (e) => {
-    e.preventDefault();
+if (documentForm) {
+    documentForm.addEventListener("submit", (e) => {
+        e.preventDefault();
 
-    const documentFormData = new FormData(documentForm);
-    documentFormData.append("action", "add_document");
-    const data = Object.fromEntries(documentFormData.entries());
-    console.log(data);
-    let error = false;
-    for (const [key, value] of documentFormData.entries()) {
-        if (value instanceof File) {
-            if (value.size === 0) {
-                error = true;
+        const documentFormData = new FormData(documentForm);
+        documentFormData.append("action", "add_document");
+
+        const requiredFields = ["id_front_photo", "id_back_photo", "past_work_photo"];
+        let missing = false;
+        for (const field of requiredFields) {
+            const file = documentFormData.get(field);
+            if (!(file instanceof File) || file.size === 0) {
+                missing = true;
+                break;
             }
-            continue;
         }
 
-        if (!value?.toString().trim()) {
-            error = true;
+        if (missing) {
+            Toast("Please select all 3 images (ID front, ID back, and past work).", "Error");
+            return;
         }
-    }
 
-    console.log(data);
-    if (error) {
-        Swal.fire({
-            title: "Error",
-            text: "Don't leave any fields empty.",
-        });
-        return;
-    }
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "../API/document.php", true);
 
-    const xhr = new XMLHttpRequest();
-
-    xhr.open("POST", `${BASEURL}api/document.php`, true);
-    xhr.onload = function () {
-        if (xhr.status >= 200 && xhr.status < 300) {
+        xhr.onload = function () {
             try {
                 const response = JSON.parse(xhr.responseText);
-                console.log("Parsed response:", response);
-                if (response.success) {
-                    Swal.fire({
-                        title: "Success",
-                        text: "Documents submitted successfully.",
-                        confirmButtonText: "OK",
-                    });
+                if (xhr.status >= 200 && xhr.status < 300 && (response.success || (response.status >= 200 && response.status < 300))) {
+                    Toast(response.message || "Documents submitted successfully.", "Success", true);
                 } else {
-                    Swal.fire({
-                        title: "Error",
-                        text: response.message || "Something went wrong.",
-                    });
+                    Toast(response.message || "Something went wrong.", "Error");
                 }
             } catch (err) {
                 console.error("JSON Parse Error:", err);
                 console.error("Raw response:", xhr.responseText);
-
-                Swal.fire({
-                    icon: "error",
-                    title: "Error",
-                    text: "Invalid server response.",
-                });
+                Toast("Invalid server response.", "Error");
             }
-        } else {
-            console.error("HTTP Error:", xhr.status);
-            console.error("Server response:", xhr.responseText);
+        };
 
-            Swal.fire({
-                icon: "error",
-                title: "Server Error",
-                text: `Server error: ${xhr.status}`,
-            });
-        }
-    };
+        xhr.onerror = function () {
+            Toast("Unable to connect to the server.", "Error");
+        };
 
-    xhr.onerror = function () {
-        console.error("Network Error");
+        xhr.send(documentFormData);
+    });
+}
+
+function Toast(message, type, reloadOnConfirm = false) {
+    if (typeof Swal !== "undefined") {
         Swal.fire({
-            title: "Connection Error",
-            text: "Unable to connect to the server.",
+            text: message,
+            icon: type === "Success" ? "success" : "error",
+            confirmButtonText: "OK"
+        }).then(() => {
+            if (reloadOnConfirm) {
+                window.location.reload();
+            }
         });
-    };
-
-    xhr.send(documentFormData);
-});
+    } else {
+        alert(message);
+        if (reloadOnConfirm) {
+            window.location.reload();
+        }
+    }
+}

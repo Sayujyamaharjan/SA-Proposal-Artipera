@@ -132,14 +132,16 @@ body {
 }
 
 #workersTable,
-#bookingTable {
+#bookingTable,
+#customersTable {
   width: 100% !important;
   border-collapse: collapse;
   background-color: white;
 }
 
 #workersTable th,
-#bookingTable th {
+#bookingTable th,
+#customersTable th {
   background: #f8fafc;
   color: #64748b;
   font-size: 14px;
@@ -150,7 +152,8 @@ body {
 }
 
 #workersTable td,
-#bookingTable td {
+#bookingTable td,
+#customersTable td {
   padding: 22px 18px;
   border-top: 1px solid #e2e8f0;
   vertical-align: middle;
@@ -237,7 +240,7 @@ body {
   min-width: 46px;
   border-radius: 50%;
 
-  background: #e8eef5;
+  background: rgb(201, 239, 201);
   color: #25364d;
 
   font-size: 13px;
@@ -290,7 +293,9 @@ body {
   color: #155724;
 }
 
-.status_badge.rejected {
+.status_badge.rejected,
+.status_badge.cancelled,
+.status_badge.not_shown_up {
   background: #f8d7da;
   color: #721c24;
 }
@@ -480,6 +485,8 @@ body {
 .approved,
 .pending,
 .rejected,
+.cancelled,
+.not_shown_up,
 .completed {
   display: inline-block;
   min-width: 80px;
@@ -501,7 +508,9 @@ body {
   color: #92400e;
 }
 
-.rejected {
+.rejected,
+.cancelled,
+.not_shown_up {
   background-color: #fee2e2;
   color: #991b1b;
 }
@@ -516,7 +525,8 @@ body {
 }
 
 #workersTable_wrapper,
-#bookingTable_wrapper {
+#bookingTable_wrapper,
+#customersTable_wrapper {
   width: 100%;
 }
 
@@ -646,6 +656,80 @@ body {
 .document_reject:hover {
   background: red;
   color: white;
+}
+.message_form {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.message_form label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+.message_textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+  outline: none;
+}
+.message_textarea:focus {
+  border-color: #1e293b;
+}
+.approved_actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+.btn_send_message {
+  padding: 9px 18px;
+  border: 1px solid #1e293b;
+  background: #1e293b;
+  color: white;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn_send_message:hover {
+  opacity: 0.9;
+}
+.btn_delete_user {
+  padding: 9px 18px;
+  border: 1px solid #dc2626;
+  background: white;
+  color: #dc2626;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn_delete_user:hover {
+  background: #dc2626;
+  color: white;
+}
+.admin_alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.admin_alert.success {
+  background: #dcfce7;
+  color: #166534;
+}
+.admin_alert.error {
+  background: #fee2e2;
+  color: #991b1b;
 }
 .booking_dialog {
   border: none;
