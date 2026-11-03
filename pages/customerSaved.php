@@ -8,7 +8,7 @@ $users = fetchSavedWorkers($conn, $_SESSION['user_id'], 10);
 if (isset($_POST['remove_saved'])) {
 
     $user_id = $_SESSION['user_id'];
-    $worker_id = $_POST['worker_id'];
+    $worker_id = (int) $_POST['worker_id'];
 
     $sql = "DELETE FROM saved_workers
             WHERE user_id = '$user_id'
@@ -42,7 +42,9 @@ if (isset($_POST['remove_saved'])) {
                     ?>
                     <div class="workerin_customer">
                         <div class="workerprof">
-                            <div class="worker_profile_logo"></div>
+                            <div class="worker_profile_logo">
+                                <?php echo renderProfileAvatar($user['name'], $user['profile_image'] ?? ''); ?>
+                            </div>
                             <div class="worker_profile_text">
                                 <a href="customerView.php?user_id=<?php echo $user['user_id'] ?>" class="worker_profile_name">
                                     <?php echo $user['name']; ?>

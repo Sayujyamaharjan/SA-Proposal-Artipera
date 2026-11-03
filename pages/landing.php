@@ -8,14 +8,14 @@ include '../php/authGuard.php';
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Artipera</title>
+    <title>Trustcraft Navbar</title>
     <link rel="stylesheet" href="../css/landing.css" />
 </head>
 
 <body>
     <nav>
         <a href="landing.php" class="logo">
-            <img src="../assets/logo/logo1.png" alt="" class="logo_img" />
+            <img src="../assets/logo/logo2.png" alt="" class="logo_img" />
         </a>
         <div class="nav_links">
             <a href="#home">Home</a>
@@ -75,20 +75,16 @@ include '../php/authGuard.php';
                         <span class="numbers">1</span>
                     </div>
                     <div class="second_step">
-                        <div class="second_logo">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                fill="none" stroke="#0077ec" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round" class="lucide lucide-phone-call size-4.5" aria-hidden="true">
-                                <path d="M13 2a9 9 0 0 1 9 9"></path>
-                                <path d="M13 6a5 5 0 0 1 5 5"></path>
-                                <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l1.355-.465A2 2 0 0 1 17 
-                            15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 
-                            2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384">
-                                </path>
+                        <div class="second_logo"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="#0077ec" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-mail preview-icon">
+                                <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+                                <rect x="2" y="4" width="20" height="16" rx="2" />
                             </svg>
+
                         </div>
                         <div class="remaining_step_txt">
-                            <span class="remaining_txt">Verify phone</span> <br />
+                            <span class="remaining_txt">Verify Mail</span> <br />
                             <span class="remaining_subtxt">One time code</span>
                         </div>
                         <span class="numbers">2</span>

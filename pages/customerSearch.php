@@ -135,7 +135,9 @@ if ($sort == "rating_high") {
                 ?>
                 <div class="workerin_customer">
                     <div class="workerprof">
-                        <div class="worker_profile_logo"></div>
+                        <div class="worker_profile_logo">
+                            <?php echo renderProfileAvatar($user['name'], $user['profile_image'] ?? ''); ?>
+                        </div>
                         <div class="worker_profile_text">
                             <a href="customerView.php?user_id=<?php echo $user['user_id'] ?>" class="worker_profile_name">
                                 <?php echo $user['name']; ?>
