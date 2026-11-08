@@ -2,7 +2,6 @@
 include '../php/authGuard.php';
 include "../php/emailHandler.php";
 
-
 if (isset($_POST['resend_otp'])) {
 
     $otp = random_int(100000, 999999);
@@ -27,7 +26,7 @@ if (isset($_POST['resend_otp'])) {
         );
     }
 
-    header("Location: otpPage.php?expires_on=" . urlencode($otp_expires) . "&request_id=" . urlencode($requestId) . "&email=" . urlencode($email) . "&resent=1");
+    header("Location: otpPage.php?expires_on=" . urlencode($otp_expires) . "&request_id=" . urlencode($requestId) . "&email=" . urlencode($email) . "&resend=1");
     exit;
 }
 ?>
@@ -38,7 +37,7 @@ if (isset($_POST['resend_otp'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Artipera - Verify OTP</title>
-
+    <script src="../assets/plugins/sweetalert2/sweetalert2.all.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -97,16 +96,6 @@ if (isset($_POST['resend_otp'])) {
             letter-spacing: 2px;
             margin-bottom: 9px;
         }
-
-        /* h1 {
-            margin: 0;
-            font-size: 24px;
-            color: #111;
-        }
-
-        h1 span {
-            color: #91cf55;
-        } */
 
         .description {
             margin: 10px 0 24px;
@@ -192,10 +181,16 @@ if (isset($_POST['resend_otp'])) {
             border: none;
             background: #a4e063;
             color: white;
+            transition: background 0.2s;
         }
 
-        .submit-btn:hover {
+        .submit-btn:hover:not(:disabled) {
             background: #91cf55;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .security-notice {
@@ -221,9 +216,7 @@ if (isset($_POST['resend_otp'])) {
             }
         }
 
-
         @media (max-width: 480px) {
-
             body {
                 padding: 15px;
             }
@@ -258,9 +251,6 @@ if (isset($_POST['resend_otp'])) {
             <div class="brand-name">Artipera</div>
         </div>
         <div class="label"> ONE TIME PASSWORD</div>
-        <!-- <h1>
-            Confirm it's <span>really you</span>
-        </h1> -->
         <p class="description">
             Enter the code sent to
             <span id="emailReadOnly"></span>.
@@ -296,7 +286,6 @@ if (isset($_POST['resend_otp'])) {
             <button type="button" id="submit_otp" class="submit-btn"> Submit Code </button>
         </div>
     </section>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script type="module" src="../js/otpPage.js"></script>
 </body>
 

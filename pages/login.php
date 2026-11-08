@@ -40,6 +40,7 @@ if (isset($_POST['login'])) {
     $_SESSION['user_id'] = $user['user_id'];
     $_SESSION['name'] = $user['name'];
     $_SESSION['role'] = $user['role'];
+    $_SESSION['profile_image'] = $user['profile_image'] ?? '';
     $_SESSION['isLogged_in'] = true;
 
     if ($user['role'] == 'admin') {
@@ -65,8 +66,8 @@ if (isset($_POST['login'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
     <link rel="stylesheet" href="../css/sign.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="../assets/plugins/fontawesome/css/all.min.css">
+    <script src="../assets/plugins/sweetalert2/sweetalert2.all.min.js"></script>
 
 </head>
 
@@ -78,7 +79,7 @@ if (isset($_POST['login'])) {
         </div>
         <div class="left">
             <a href="landing.php" class="logo">
-                <img src="../assets/logo/logo1.png" alt="" class="logo_img">
+                <img src="../assets/logo/logo2.png" alt="" class="logo_img">
             </a>
             <div class="texts">
                 <h2>Welcome back</h2>
@@ -157,6 +158,7 @@ if (isset($_POST['login'])) {
             });
             window.history.replaceState({}, document.title, "login.php");
         </script>
+
     <?php } ?>
     <?php if (isset($_GET['signup']) && $_GET['signup'] == 'success') { ?>
         <script>
