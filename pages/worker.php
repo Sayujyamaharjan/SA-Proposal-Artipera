@@ -3,7 +3,8 @@ include '../php/authGuard.php';
 include '../components/Navbar.php';
 include '../components/fetchWorkers.php';
 $conn = mysqli_connect("localhost", "root", "", "Artipera");
-$user_id = $_SESSION['user_id'];
+$user_id = (int) $_SESSION['user_id'];
+syncBookingStatuses($conn);
 
 $sql = "
 SELECT
@@ -50,7 +51,7 @@ if ($res) {
             AND Booking_date < CURDATE()";
 
     mysqli_query($conn, $sql);
-    $sql = "SELECT b.*, u.name
+    $sql = "SELECT b.*, u.name, u.profile_image AS customer_profile
             FROM booking b
             JOIN users u ON b.user_id = u.user_id
             WHERE b.Worker_id = $id
@@ -102,6 +103,7 @@ foreach ($myBookings as $booking) {
 <body>
     <?php Navbar("workerDashboard") ?>
     <div class="dashboard_right">
+        <?php renderWorkerOnboardingNotice($conn); ?>
         <p class="greetings">Welcome back, <?php echo $_SESSION['name'] ?? "Sayujya" ?></p>
         <div class="right_stats">
             <div class="stats_box">
@@ -179,7 +181,7 @@ foreach ($myBookings as $booking) {
                                             <div class="upcoming_customer">
 
                                                 <div class="upcoming_profile_logo">
-                                                    <?php echo $initials; ?>
+                                                    <?php echo renderProfileAvatar($booking['name'], $booking['customer_profile'] ?? '', ''); ?>
                                                 </div>
 
                                                 <div class="upcoming_customer_info">

@@ -3,7 +3,7 @@ include '../components/Navbar.php';
 include "../php/connect.php";
 include "../php/authGuard.php";
 
-$user_id = $_SESSION['user_id'];
+$user_id = (int) $_SESSION['user_id'];
 $sql = "SELECT Worker_id FROM `worker` where user_id = '$user_id'";
 $res = mysqli_query($conn, $sql);
 $myBookings = [];
@@ -24,13 +24,42 @@ AND b.Booking_date >= CURDATE();";
     }
 }
 
+
+$scheduleFlash = '';
+$scheduleFlashType = 'error';
+if (isset($_SESSION['schedule_flash'])) {
+    $scheduleFlash = $_SESSION['schedule_flash']['message'] ?? '';
+    $scheduleFlashType = $_SESSION['schedule_flash']['type'] ?? 'error';
+    unset($_SESSION['schedule_flash']);
+}
+
 $services = [];
+
 if (isset($_POST['add_skill'])) {
+
     $service_name = trim($_POST['service_name']);
+
     if (!empty($service_name)) {
-        $sql = "INSERT INTO worker_service (worker_id, service_name)
-                    VALUES ('$id', '$service_name')";
-        mysqli_query($conn, $sql);
+        $dupStmt = mysqli_prepare($conn, "SELECT service_id FROM worker_service WHERE worker_id = ? AND LOWER(TRIM(service_name)) = LOWER(?) LIMIT 1");
+        mysqli_stmt_bind_param($dupStmt, "is", $id, $service_name);
+        mysqli_stmt_execute($dupStmt);
+        mysqli_stmt_store_result($dupStmt);
+
+        if (mysqli_stmt_num_rows($dupStmt) > 0) {
+            mysqli_stmt_close($dupStmt);
+            $_SESSION['schedule_flash'] = [
+                'message' => 'This service is already added. Duplicate services are not allowed.',
+                'type' => 'error'
+            ];
+            header("Location: " . $_SERVER['PHP_SELF']);
+            exit();
+        }
+        mysqli_stmt_close($dupStmt);
+
+        $stmt = mysqli_prepare($conn, "INSERT INTO worker_service (worker_id, service_name) VALUES (?, ?)");
+        mysqli_stmt_bind_param($stmt, "is", $id, $service_name);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
         header("Location: " . $_SERVER['PHP_SELF']);
         exit();
     }
@@ -38,13 +67,11 @@ if (isset($_POST['add_skill'])) {
 
 if (isset($_POST['delete_service'])) {
 
-    $service_name = mysqli_real_escape_string($conn, $_POST['delete_service']);
-    $sql = "DELETE FROM worker_service
-                WHERE worker_id = '$id'
-                AND service_name = '$service_name'
-                LIMIT 1";
-
-    mysqli_query($conn, $sql);
+    $service_name = $_POST['delete_service'];
+    $stmt = mysqli_prepare($conn, "DELETE FROM worker_service WHERE worker_id = ? AND service_name = ? LIMIT 1");
+    mysqli_stmt_bind_param($stmt, "is", $id, $service_name);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
     header("Location: " . $_SERVER['PHP_SELF']);
     exit();
 }
@@ -75,13 +102,15 @@ if ($res) {
     }
 }
 
-if (isset($_POST['update_rate'])) {
-    $base_rate = (float) $_POST['base_rate'];
-    $sql = "UPDATE worker
-            SET base_rate = '$base_rate'
-            WHERE Worker_id = '$id'";
 
-    mysqli_query($conn, $sql);
+if (isset($_POST['update_rate'])) {
+
+    $base_rate = (float) $_POST['base_rate'];
+
+    $stmt = mysqli_prepare($conn, "UPDATE worker SET base_rate = ? WHERE Worker_id = ?");
+    mysqli_stmt_bind_param($stmt, "di", $base_rate, $id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
 
     header("Location: " . $_SERVER['PHP_SELF']);
     exit();
@@ -124,6 +153,9 @@ foreach ($myBookings as $booking) {
         );
     }
 }
+
+
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -133,11 +165,13 @@ foreach ($myBookings as $booking) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Worker Schedule</title>
     <link rel="stylesheet" href="../css/worker.css">
+    <script src="../assets/plugins/sweetalert2/sweetalert2.all.min.js"></script>
 </head>
 
 <body>
     <?php Navbar('workerSchedule'); ?>
     <div class="dashboard_right">
+        <?php renderWorkerOnboardingNotice($conn); ?>
         <div class="schedule_container">
             <div class="booking_calendar_card">
                 <h2 class="booking_calendar_title">
@@ -158,13 +192,17 @@ foreach ($myBookings as $booking) {
                         echo "<div></div>";
                     }
                     for ($day = 1; $day <= $daysInMonth; $day++) {
+
                         $class = "calendar_date";
+
                         if ($day == $today) {
                             $class .= " current_date";
                         }
+
                         if (in_array($day, $bookedDates)) {
                             $class .= " booked_date";
                         }
+
                         echo " <div class='$class' onclick='showDetails($day)'> $day </div>";
                     }
                     ?>
@@ -218,7 +256,7 @@ foreach ($myBookings as $booking) {
                     <div class="hourly_rate_section">
                         <p class="rate_title">Hourly Rate (NPR)</p>
                         <form method="POST" class="rate_form">
-                            <input type="number" name="base_rate" value="<?php $worker['base_rate'] ?>" min="0"
+                            <input type="number" name="base_rate" value="<?php echo $worker['base_rate']; ?>" min="0"
                                 step="50" class="rate_input">
                             <button type="submit" name="update_rate" class="rate_btn">
                                 Save
@@ -270,6 +308,15 @@ ${taskArr['Booking_detail']}<br>
             }
         }
     </script>
+    <?php if ($scheduleFlash !== '') { ?>
+        <script>
+            Swal.fire({
+                text: <?php echo json_encode($scheduleFlash); ?>,
+                icon: <?php echo json_encode($scheduleFlashType); ?>,
+                confirmButtonText: "OK"
+            });
+        </script>
+    <?php } ?>
 </body>
 
 </html>

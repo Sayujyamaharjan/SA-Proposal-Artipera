@@ -1,46 +1,51 @@
 <?php
-include 'caller.php';
-session_start();
+require_once __DIR__ . '/caller.php';
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 function handleOtpVerification($data, $conn)
 {
     $submittedOtp = $data['otp_code'] ?? '';
     $sessionOtp = $_SESSION['otp'] ?? null;
     $expiresAt = $_SESSION['otp_expires'] ?? null;
+
     // Check whether OTP exists
     if ($sessionOtp === null || $expiresAt === null) {
         http_response_code(400);
         echo json_encode([
             "status" => 400,
-            "message" => "OTP not found or session expired",
+            "message" => "OTP not found or session expired. Please request a new code.",
             "error" => true
         ]);
         return;
     }
+
     // Check expiry
     if (time() > $expiresAt) {
         unset($_SESSION['otp'], $_SESSION['otp_expires']);
         http_response_code(400);
         echo json_encode([
             "status" => 400,
-            "message" => "OTP expired",
+            "message" => "OTP has expired. Please request a new code.",
             "error" => true
         ]);
         return;
     }
+
     // Check OTP
     if ((string) trim($submittedOtp) !== (string) trim($sessionOtp)) {
         http_response_code(400);
         echo json_encode([
             "status" => 400,
-            "message" => "Invalid OTP",
+            "message" => "Invalid OTP. Please check the code and try again.",
             "error" => true
         ]);
         return;
     }
+
     // OTP is correct
     $signup = $_SESSION['pending_signup'] ?? null;
-
     if (!$signup) {
         http_response_code(400);
         echo json_encode([
@@ -53,11 +58,14 @@ function handleOtpVerification($data, $conn)
 
     $status = process_pending_user($conn, $signup);
 
-    unset($_SESSION['otp'], $_SESSION['otp_expires']);
-    respondJson($status['status'], $status['message']);
-
-
+    if ($status && empty($status['error'])) {
+        unset($_SESSION['otp'], $_SESSION['otp_expires']);
+        respondJson(200, $status['message'] ?? "Account Created successfully", ["error" => false]);
+    } else {
+        respondJson($status['status'] ?? 500, $status['message'] ?? "Failed to create account.", ["error" => true]);
+    }
 }
+
 function process_pending_user($conn, $signup)
 {
     $pending_signup = $signup;
@@ -70,46 +78,55 @@ function process_pending_user($conn, $signup)
     $role = $pending_signup['role'];
     $profile_image = $pending_signup['profile_image'];
 
-    $sql = "INSERT INTO users
-        (name, email, password, phone, address, role, profile_image)
-        VALUES (?, ?, ?, ?, ?, ?, ?)";
+    mysqli_begin_transaction($conn);
+    try {
+        $sql = "INSERT INTO users
+            (name, email, password, phone, address, role, profile_image)
+            VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-    $stmt = mysqli_prepare($conn, $sql);
-    if (!$stmt) {
-        return [
-            "error" => true,
-            "message" => "Database error: " . mysqli_error($conn),
-            "status" => 500
-        ];
-    }
-    mysqli_stmt_bind_param(
-        $stmt,
-        "sssssss",
-        $full_name,
-        $email,
-        $hashed_password,
-        $phone,
-        $address,
-        $role,
-        $profile_image
-    );
-
-    $res = mysqli_stmt_execute($stmt);
-
-    if ($res) {
-
-        $user_id = mysqli_insert_id($conn);
-
-        if ($role == 'worker') {
-            $workerSql = "INSERT INTO worker (user_id) VALUES (?)";
-            $workerStmt = mysqli_prepare($conn, $workerSql);
-
-            if ($workerStmt) {
-                mysqli_stmt_bind_param($workerStmt, "i", $user_id);
-                mysqli_stmt_execute($workerStmt);
-            }
+        $stmt = mysqli_prepare($conn, $sql);
+        if (!$stmt) {
+            throw new Exception("Database error: " . mysqli_error($conn));
         }
 
+        mysqli_stmt_bind_param(
+            $stmt,
+            "sssssss",
+            $full_name,
+            $email,
+            $hashed_password,
+            $phone,
+            $address,
+            $role,
+            $profile_image
+        );
+
+        $res = mysqli_stmt_execute($stmt);
+        if (!$res) {
+            $err = mysqli_stmt_error($stmt);
+            mysqli_stmt_close($stmt);
+            throw new Exception("Failed to create user account: " . $err);
+        }
+
+        $user_id = mysqli_insert_id($conn);
+        mysqli_stmt_close($stmt);
+
+        if ($role == 'worker') {
+            $workerSql = "INSERT INTO worker (user_id, category_id, year_of_experience, base_rate, id_front_photo, id_back_photo, past_work_photo, degree) VALUES (?, 1, 0, 0, '', '', '', '')";
+            $workerStmt = mysqli_prepare($conn, $workerSql);
+            if (!$workerStmt) {
+                throw new Exception("Database error: " . mysqli_error($conn));
+            }
+            mysqli_stmt_bind_param($workerStmt, "i", $user_id);
+            if (!mysqli_stmt_execute($workerStmt)) {
+                $err = mysqli_stmt_error($workerStmt);
+                mysqli_stmt_close($workerStmt);
+                throw new Exception("Failed to create worker profile: " . $err);
+            }
+            mysqli_stmt_close($workerStmt);
+        }
+
+        mysqli_commit($conn);
         unset($_SESSION['pending_signup']);
 
         return [
@@ -117,12 +134,12 @@ function process_pending_user($conn, $signup)
             "message" => "Account Created successfully",
             "status" => 200
         ];
-    } else {
+    } catch (Throwable $e) {
+        mysqli_rollback($conn);
         return [
             "error" => true,
-            "message" => "Failed to create user account: " . mysqli_stmt_error($stmt),
+            "message" => $e->getMessage(),
             "status" => 500
         ];
     }
 }
-?>

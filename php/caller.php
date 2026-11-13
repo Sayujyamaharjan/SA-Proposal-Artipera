@@ -180,30 +180,28 @@ function uploadImages($path, $Id, $data, $fieldNames)
     foreach ($fieldNames as $fieldName) {
 
         if (!isset($_FILES[$fieldName]) || $_FILES[$fieldName]['error'] === UPLOAD_ERR_NO_FILE) {
-            $imagePaths[] = "here";
-            continue;
+            throw new Exception("Please upload all 3 required documents.");
         }
 
         $fileWasSubmitted = true;
 
         if ($_FILES[$fieldName]['error'] !== UPLOAD_ERR_OK) {
-            $imagePaths[] = "hello";
-            continue;
+            throw new Exception("File upload error for {$fieldName}.");
         }
 
         $tmpFile = $_FILES[$fieldName]['tmp_name'];
         $imageInfo = getimagesize($tmpFile);
 
         if ($imageInfo === false || !isset($allowedTypes[$imageInfo['mime']])) {
-            continue;
+            throw new Exception("Invalid image format for {$fieldName}. Allowed: JPG, PNG, WEBP, GIF.");
         }
 
         $extension = $allowedTypes[$imageInfo['mime']];
         $fileName = $path . "_{$Id}_{$fieldName}_" . uniqid() . "." . $extension;
-        $destination = $uploadDir . '/' . $fileName; // was missing the "/"
+        $destination = $uploadDir . '/' . $fileName;
 
         if (!move_uploaded_file($tmpFile, $destination)) {
-            continue;
+            throw new Exception("Failed to save {$fieldName}.");
         }
 
         $imagePaths[] = "uploads/" . $path . "/" . $image_without_space . "-" . $Id . "/" . $fileName;
