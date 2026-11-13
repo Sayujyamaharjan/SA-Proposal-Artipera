@@ -1,44 +1,53 @@
 <?php
 session_start();
 require_once __DIR__ . '/caller.php';
+
 function addDocument($post, $files, $conn)
 {
-    $imagePaths = [];
+    if (empty($_SESSION['user_id'])) {
+        respondJson(401, "Unauthorized. Please log in again.");
+    }
+
+    $userId = (int) $_SESSION['user_id'];
+    $userName = $_SESSION['name'] ?? 'worker';
+    $documentPaths = [];
 
     mysqli_begin_transaction($conn);
 
     try {
-        $data = [
-            'user_id' => $_SESSION['user_id'] ?? '',
-        ];
         $fieldNames = [
             "id_front_photo",
             "id_back_photo",
             "past_work_photo"
         ];
 
-        $documentPaths = uploadImages("worker_documents", $data['user_id'], $_SESSION['name'], $fieldNames);
+        $documentPaths = uploadImages("worker_documents", $userId, $userName, $fieldNames);
+
         updateImages(
             $conn,
             "worker",
-            [
-                "id_front_photo",
-                "id_back_photo",
-                "past_work_photo"
-            ],
-            $data['user_id'],
+            $fieldNames,
+            $userId,
             $documentPaths
         );
+
+        $statusStmt = mysqli_prepare($conn, "UPDATE worker SET id_status = 'uploaded', work_status = 'uploaded' WHERE user_id = ?");
+        mysqli_stmt_bind_param($statusStmt, "i", $userId);
+        mysqli_stmt_execute($statusStmt);
+        mysqli_stmt_close($statusStmt);
+
         mysqli_commit($conn);
-        respondJson(201, "Documents added successfully.", [
+        respondJson(201, "Documents submitted successfully.", [
+            "success" => true,
             "documents" => $documentPaths
         ]);
-
     } catch (Exception $e) {
-        mysqli_rollback($conn); // undoes insertLocation / updateLocationImages
-        deleteUploadedFiles($imagePaths); // removes any files that already hit disk
+        mysqli_rollback($conn);
+        deleteUploadedFiles($documentPaths);
 
-        respondJson(500, $e->getMessage());
+        respondJson(400, $e->getMessage(), [
+            "success" => false
+        ]);
     }
 }
 ?>
